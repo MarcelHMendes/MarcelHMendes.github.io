@@ -51,6 +51,8 @@ body {
 /* Cabeçalho */
 .hero { padding: 56px 0 24px; }
 .hero-inner { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+.logo { flex: none; width: 64px; height: 64px; border-radius: 14px; box-shadow: var(--shadow); }
+.hero-inner > div { flex: 1; }
 .eyebrow {
   margin: 0 0 10px;
   font-size: 12px;
