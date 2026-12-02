@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ROV · Consistência de classificação por ASN</title>
+  <meta name="description" content="Consistência das classificações de ROV por ASN entre diferentes pontos de observação.">
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme")
+      || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  </script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">Route Origin Validation</p>
+        <h1>Consistência de classificação por ASN</h1>
+        <p class="lede">Cada ASN é classificado a partir de vários pontos de observação. Aqui medimos
+          quantos mantêm a mesma política em todos eles, comparando as coletas somente com BGP e
+          com BGP + traceroute.</p>
+      </div>
+      <button id="theme" class="icon-btn" type="button" aria-label="Alternar tema" title="Alternar tema"></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="controls" aria-label="Seleção">
+      <div class="control">
+        <span class="control-label">Coleta</span>
+        <div id="datasets" class="segmented" role="tablist"></div>
+      </div>
+      <div class="control">
+        <span class="control-label">Experimento</span>
+        <div id="scopes" class="segmented" role="tablist"></div>
+      </div>
+    </section>
+
+    <section id="kpis" class="kpis" aria-live="polite"></section>
+
+    <section class="grid two">
+      <article class="card">
+        <h2>Classificação final</h2>
+        <p class="hint">ASNs consistentes, pela classificação que prevalece.</p>
+        <div id="final" class="donut-wrap"></div>
+      </article>
+      <article class="card">
+        <h2>Conflitos</h2>
+        <p class="hint">Pares de classificações opostas observadas no mesmo ASN.</p>
+        <div id="pairs"></div>
+      </article>
+    </section>
+
+    <section class="grid two">
+      <article class="card">
+        <h2>Classificações observadas</h2>
+        <p class="hint">Todas as ocorrências, uma por ponto de observação.</p>
+        <div id="labels"></div>
+      </article>
+      <article class="card">
+        <h2>Comparativo entre coletas</h2>
+        <p class="hint">Para o experimento selecionado.</p>
+        <div id="compare"></div>
+      </article>
+    </section>
+
+    <section class="card explorer">
+      <div class="explorer-head">
+        <div>
+          <h2>Explorador de ASNs</h2>
+          <p class="hint">Clique em um ASN ou em um quadrado (ponto de observação) para abrir o resultado correspondente; clique na linha para ver o detalhe.</p>
+        </div>
+        <div class="filters">
+          <input id="query" type="search" placeholder="Buscar ASN" inputmode="numeric" autocomplete="off">
+          <select id="status" aria-label="Status">
+            <option value="all">Todos</option>
+            <option value="ok">Consistentes</option>
+            <option value="bad">Inconsistentes</option>
+          </select>
+          <select id="label" aria-label="Classificação"></select>
+        </div>
+      </div>
+      <p id="count" class="count"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ASN</th><th>Status</th><th>Classificação</th><th class="col-strip">Pontos de observação</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <button id="more" class="btn" type="button" hidden>Mostrar mais</button>
+    </section>
+
+    <section class="card raw" id="raw-section">
+      <h2>Resultados brutos</h2>
+      <p class="hint">Páginas geradas em cada ponto de observação, com os ASNs agrupados por classificação e os caminhos por prefixo. Abrem em nova aba.</p>
+      <div id="raw"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Gerado em <span id="generated"></span></span>
+    <span id="legend" class="legend"></span>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
