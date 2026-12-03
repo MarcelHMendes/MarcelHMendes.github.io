@@ -3,17 +3,22 @@
   const ALL_SCOPE = "all";
   const PAGE_SIZE = 100;
 
+  // Mesmas cores das páginas dos ASes (rov/code/html/styles.css).
   const COLORS = {
-    "drop-invalid": "#ef4444",
-    "ignore-roa": "#f59e0b",
-    "prefer-valid": "#22c55e",
-    "prefer-ignore": "#14b8a6",
-    "prefer-peer": "#3b82f6",
-    "prefer-peer/prefer-valid": "#6366f1",
-    "unknown-protected": "#a855f7",
-    "unknown": "#64748b",
+    "drop-invalid": "rgb(107, 209, 107)",
+    "ignore-roa": "rgb(252, 192, 80)",
+    "prefer-valid": "rgb(240, 240, 88)",
+    "prefer-ignore": "rgb(246, 216, 84)",
+    "prefer-peer": "rgb(84, 51, 145)",
+    "prefer-peer/prefer-valid": "rgb(84, 51, 145)",
+    "unknown-protected": "rgb(158, 201, 183)",
+    "unknown": "rgb(238, 236, 236)",
   };
-  const color = (label) => COLORS[label] || "#94a3b8";
+  const FALLBACK_COLOR = "#94a3b8";
+  const color = (label) => COLORS[label] || FALLBACK_COLOR;
+  // Cor de preenchimento (CSS background); prefer-ignore é metade prefer-valid, metade ignore-roa.
+  const fill = (label) =>
+    label === "prefer-ignore" ? `linear-gradient(to right, ${COLORS["prefer-valid"]} 50%, ${COLORS["ignore-roa"]} 50%)` : color(label);
 
   const $ = (selector) => document.querySelector(selector);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -39,7 +44,7 @@
     return conflicting >= 0 ? conflicting : cells.findIndex((_, i) => pageUrl(i));
   }
 
-  const dotLabel = (label) => `<span class="dot" style="background:${color(label)}"></span>`;
+  const dotLabel = (label) => `<span class="dot" style="background:${fill(label)}"></span>`;
   const labelChip = (label) => `<span class="chip">${dotLabel(label)}${esc(label)}</span>`;
 
   function renderControls() {
@@ -118,7 +123,7 @@
 
   function renderLabels(s) {
     const total = s.label_totals.reduce((sum, [, n]) => sum + n, 0);
-    const rows = s.label_totals.map(([label, n]) => ({ name: `<span class="pair-name">${labelChip(label)}</span>`, n, color: color(label) }));
+    const rows = s.label_totals.map(([label, n]) => ({ name: `<span class="pair-name">${labelChip(label)}</span>`, n, color: fill(label) }));
     $("#labels").innerHTML = barList(rows, total);
   }
 
@@ -160,7 +165,7 @@
       .map((idx, i) => {
         const url = pageUrl(i);
         const title = `${esc(columns[i])}: ${idx >= 0 ? esc(DATA.labels[idx]) : "sem classificação"}`;
-        const style = idx >= 0 ? ` style="background:${color(DATA.labels[idx])}"` : "";
+        const style = idx >= 0 ? ` style="background:${fill(DATA.labels[idx])}"` : "";
         return url ? `<a class="pt" href="${url}" target="_blank" rel="noopener" title="${title}"${style}></a>` : `<i class="pt" title="${title}"${style}></i>`;
       })
       .join("");
@@ -213,7 +218,7 @@
           .map((city, i) => {
             const total = tallies[i].reduce((sum, n) => sum + n, 0);
             const segments = tallies[i]
-              .map((n, idx) => (n ? `<span title="${esc(DATA.labels[idx])}: ${fmt(n)}" style="width:${pct(n, total)}%;background:${color(DATA.labels[idx])}"></span>` : ""))
+              .map((n, idx) => (n ? `<span title="${esc(DATA.labels[idx])}: ${fmt(n)}" style="width:${pct(n, total)}%;background:${fill(DATA.labels[idx])}"></span>` : ""))
               .join("");
             return `<a class="raw-card" href="raw/${state.dataset}/${esc(exp)}/${esc(city)}/index.html" target="_blank" rel="noopener">
               <div class="raw-top"><span class="raw-name">${esc(city)}</span><span class="raw-arrow">↗</span></div>
